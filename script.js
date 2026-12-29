@@ -1,63 +1,53 @@
 
-const API_URL = "https://bgmwbvilq5bzn6f4rapln6nslu0pwboy.lambda-url.ap-southeast-2.on.aws/";
+const API_URL = "https://n4phmbvayfnk4al4lw4mwsfx3m0rniyy.lambda-url.ap-southeast-2.on.aws/";
 
 const productContainer = document.getElementById("product-container");
-const statusMessage = document.getElementById("status");
+const loading = document.getElementById("loading");
+const error = document.getElementById("error");
 
-// Fetch products from AWS Lambda
+// Async function to fetch products
 async function fetchProducts() {
 
     try {
 
-        statusMessage.textContent = "Loading products...";
-
-        // Send GET request to AWS Lambda
+        // Fetch data from AWS Lambda API
         const response = await fetch(API_URL);
 
         // Check API response
         if (!response.ok) {
-            throw new Error("API request failed: " + response.status);
+            throw new Error("Failed to fetch products");
         }
 
         // Convert response into JSON
         const data = await response.json();
 
-        console.log("API Response:", data);
+        console.log(data);
 
-        // Identify product array
-        const products = Array.isArray(data)
-            ? data
-            : data.products;
-
-        if (!Array.isArray(products)) {
-            throw new Error("Products array not found in API response");
+        // Check product data
+        if (!data.success || !Array.isArray(data.products)) {
+            throw new Error("Invalid product data");
         }
 
-        // Clear loading message
-        statusMessage.textContent = "";
-
         // Display products
-        displayProducts(products);
+        displayProducts(data.products);
 
-    } catch (error) {
+    } catch (err) {
 
-        console.error("Error fetching products:", error);
+        console.error("Error:", err);
 
-        statusMessage.textContent =
-            "Unable to load products. Please check the API.";
+        error.textContent = "Unable to load products. Please try again.";
+
+    } finally {
+
+        loading.style.display = "none";
 
     }
 }
 
-// Display products on frontend
+// Function to display products
 function displayProducts(products) {
 
     productContainer.innerHTML = "";
-
-    if (products.length === 0) {
-        statusMessage.textContent = "No products found.";
-        return;
-    }
 
     products.forEach(product => {
 
@@ -66,28 +56,30 @@ function displayProducts(products) {
         card.className = "product-card";
 
         const image = document.createElement("img");
-        image.src = product.image || product.imageUrl || "";
-        image.alt = product.name || "Product";
-        
-        const title = document.createElement("h3");
-        title.textContent = product.name || product.title || "Unnamed Product";
+        image.src = product.image;
+        image.alt = product.name;
+        image.loading = "lazy";
+
+        const name = document.createElement("h3");
+        name.textContent = product.name;
+
+        const category = document.createElement("p");
+        category.textContent = "Category: " + product.category;
 
         const description = document.createElement("p");
-        description.textContent = product.description || "No description available";
+        description.textContent = product.description;
 
         const price = document.createElement("p");
         price.className = "price";
-        price.textContent = "₹" + (product.price ?? "N/A");
+        price.textContent = "₹" + product.price.toLocaleString("en-IN");
 
-        const button = document.createElement("button");
-        button.textContent = "View Product";
-
-        card.append(image, title, description, price, button);
+        card.append(image, name, category, description, price);
 
         productContainer.appendChild(card);
 
     });
+
 }
 
-// Run function when page loads
+// Call the function
 fetchProducts();

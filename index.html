@@ -5,23 +5,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My AWS Product Store</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <header>
         <h1>My Product Store</h1>
-        <p>Products fetched from AWS Lambda API</p>
+        <p>Products powered by AWS Lambda</p>
     </header>
 
     <main>
-        <h2>Our Products</h2>
+        <h2>Available Products</h2>
 
-        <p id="status">Loading products...</p>
+        <div id="loading">Loading products...</div>
 
-        <section id="product-container" class="product-grid">
-        </section>
+        <div id="product-container" class="products"></div>
+
+        <div id="error"></div>
     </main>
 
     <script src="script.js"></script>
